@@ -25,6 +25,12 @@ defmodule SimpleCalculator do
 
   """
   def calculate(num1, num2, operator) do
-    nil
+    case operator do
+      :add -> num1 + num2
+      :subtract -> num1 - num2
+      :multiply -> num1 * num2
+      :divide when num2 == 0 -> {:error, "Cannot divide by zero"}
+      :divide -> num1 / num2
+    end
   end
 end
