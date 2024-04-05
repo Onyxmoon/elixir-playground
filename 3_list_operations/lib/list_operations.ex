@@ -11,7 +11,13 @@ defmodule ListOperations do
       iex> ListOperations.maximum([1, 3, 5, 7, 9])
       9
   """
-  def maximum(_), do: nil
+  def maximum(numbers) do
+    case numbers do
+      [] -> nil
+      [x] -> x
+      [x | rest] -> max(x, maximum (rest))
+    end
+  end
 
   @doc """
   Finds the minimum number in the given list.
@@ -21,7 +27,13 @@ defmodule ListOperations do
       iex> ListOperations.minimum([2, 4, 6, 8, 1])
       1
   """
-  def minimum(_), do: nil
+  def minimum numbers do
+    case numbers do
+      [] -> nil
+      [x] -> x
+      [x | rest] -> min(x, minimum(rest))
+    end
+  end
 
   @doc """
   Calculates the sum of the given list of numbers.
@@ -31,7 +43,12 @@ defmodule ListOperations do
       iex> ListOperations.sum([1, 2, 3, 4, 5])
       15
   """
-  def sum(_), do: nil
+  def sum(numbers) do
+    case numbers do
+      [] -> 0
+      [x | rest] -> x + sum(rest)
+    end
+  end
 
   @doc """
   Calculates the average of the given list of numbers.
@@ -41,5 +58,10 @@ defmodule ListOperations do
       iex> ListOperations.average([1, 2, 3, 4, 5])
       3.0
   """
-  def average(_), do: nil
+  def average(numbers) do
+    case numbers do
+      [] -> nil
+      _ -> sum(numbers) / length(numbers)
+    end
+  end
 end
