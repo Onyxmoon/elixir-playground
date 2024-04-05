@@ -13,8 +13,15 @@ defmodule StringManipulation do
       "olleh"
   """
   def reverse(string) do
-    nil
+    string
+    |> String.to_charlist
+    |> :lists.reverse
+    |> List.to_string
   end
+
+#  def reverse(string) do
+#    String.reverse(string)
+#  end
 
   @doc """
   Counts the number of words in the given string.
@@ -25,7 +32,9 @@ defmodule StringManipulation do
       3
   """
   def word_count(string) do
-    nil
+    string
+    |> String.split
+    |> length
   end
 
   @doc """
@@ -37,6 +46,7 @@ defmodule StringManipulation do
       "HELLO WORLD"
   """
   def to_uppercase(string) do
-    nil
+    string
+    |> String.upcase
   end
 end

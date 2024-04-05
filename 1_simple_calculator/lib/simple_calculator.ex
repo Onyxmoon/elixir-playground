@@ -24,7 +24,7 @@ defmodule SimpleCalculator do
       {:error, "Cannot divide by zero"}
 
   """
-  def calculate(num1, num2, operator) do
+  def calculate(num1, num2, operator) when is_number(num1) and is_number(num2) do
     case operator do
       :add -> num1 + num2
       :subtract -> num1 - num2
@@ -33,4 +33,25 @@ defmodule SimpleCalculator do
       :divide -> num1 / num2
     end
   end
+
+# Alternative
+
+#  def calculate(num1, num2, operator) when is_number(num1) and is_number(num2) and operator == :add do
+#    num1 + num2
+#  end
+#  def calculate(num1, num2, operator) when is_number(num1) and is_number(num2) and operator == :subtract do
+#    num1 - num2
+#  end
+#  def calculate(num1, num2, operator) when is_number(num1) and is_number(num2) and operator == :multiply do
+#    num1 * num2
+#  end
+#  def calculate(num1, num2, operator) when is_number(num1) and is_number(num2) and operator == :divide do
+#    case num2 do
+#      0 -> {:error, "Cannot divide by zero"}
+#      _ -> num1 / num2
+#    end
+#  end
+
 end
+
+
