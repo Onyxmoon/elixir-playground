@@ -8,7 +8,7 @@ defmodule Iteration do
       23
 
       iex> Iteration.sum_of_multiples([7, 13], 100)
-      814
+      1008
 
   """
   def sum_of_multiples(numbers, limit) when is_list(numbers) and is_integer(limit) do
