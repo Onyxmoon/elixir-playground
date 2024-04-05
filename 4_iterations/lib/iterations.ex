@@ -12,8 +12,12 @@ defmodule Iteration do
 
   """
   def sum_of_multiples(numbers, limit) when is_list(numbers) and is_integer(limit) do
-    nil
+    numbers
+    |> Enum.flat_map(fn number -> number..(limit - 1)//number end)
+    |> Enum.uniq
+    |> Enum.sum
   end
+
 
   @doc """
   Kehrt eine Liste mit Hilfe von Rekursion um. Nicht `Enum.reverse` benutzen
@@ -27,7 +31,9 @@ defmodule Iteration do
       ["cherry", "banana", "apple"]
 
   """
-  def reverse_list(_, _), do: nil
+  def reverse_list(list, accumulator \\ [])
+  def reverse_list([], accumulator), do: accumulator
+  def reverse_list([head | tail], accumulator), do: reverse_list(tail, [head | accumulator])
 
   @doc """
   Erstellt eine Liste von verschachtelten Vielfachen von 1 bis n mithilfe einer for-Comprehension.
@@ -44,7 +50,8 @@ defmodule Iteration do
       []
 
   """
+
   def nested_multiples(n) when is_integer(n) and n >= 0 do
-    nil
+    for i <- 1..n//1, do: (for j <- 1..i, do: i * j)
   end
 end
