@@ -12,12 +12,33 @@ defmodule Iteration do
 
   """
   def sum_of_multiples(numbers, limit) when is_list(numbers) and is_integer(limit) do
-    numbers
-    |> Enum.flat_map(fn number -> number..(limit - 1)//number end)
-    |> Enum.uniq
-    |> Enum.sum
+    sum_of_multiples_aux(numbers, limit)
   end
 
+  defp sum_of_multiples_aux(nums, limit, factor \\ 1, prev_mults \\ [], acc \\ 0)
+  defp sum_of_multiples_aux([], _, _, _, acc), do: acc
+  defp sum_of_multiples_aux([head | tail], limit, factor, prev_mults, acc) do
+    current_mult = head * factor
+
+    cond do
+      current_mult >= limit -> sum_of_multiples_aux(tail, limit, 1, prev_mults, acc)
+      in_list(prev_mults, current_mult) -> sum_of_multiples_aux([head | tail], limit, factor + 1, prev_mults, acc)
+      true -> sum_of_multiples_aux([head | tail], limit, factor + 1, [current_mult | prev_mults], acc + current_mult)
+    end
+  end
+
+  defp in_list([], _), do: false
+  defp in_list([head | tail], x), do: head == x || in_list(tail, x)
+
+
+#  Alternative:
+
+#  def sum_of_multiples(numbers, limit) when is_list(numbers) and is_integer(limit) do
+#    numbers
+#    |> Enum.flat_map(fn number -> number..(limit - 1)//number end)
+#    |> Enum.uniq
+#    |> Enum.sum
+#  end
 
   @doc """
   Kehrt eine Liste mit Hilfe von Rekursion um. Nicht `Enum.reverse` benutzen

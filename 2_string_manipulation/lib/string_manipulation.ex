@@ -14,7 +14,7 @@ defmodule StringManipulation do
   """
   def reverse(string) do
     string
-    |> String.to_charlist
+    |> String.graphemes
     |> :lists.reverse
     |> List.to_string
   end
