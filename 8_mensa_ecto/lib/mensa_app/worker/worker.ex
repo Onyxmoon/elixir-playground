@@ -1,4 +1,7 @@
 defmodule MensaApp.Worker do
+  alias MensaApp.Repo
+  alias MensaApp.Models.Menu
+
   require Logger
   use GenServer
 
@@ -35,7 +38,7 @@ defmodule MensaApp.Worker do
     case fetch_mensa_data() do
       {:ok, data} ->
         Logger.info("Mensa Data: #{inspect(data)}")
-        store_data(data)
+        process_json(data)
 
       {:error, reason} ->
         Logger.error("Failed to fetch Mensa data: #{reason}")
@@ -57,59 +60,70 @@ defmodule MensaApp.Worker do
     end
   end
 
-  defp store_data(data) do
-    Enum.each(data, fn %{"day" => day_str, "menus" => menus} ->
-      case create_or_find_day(day_str) do
-        {:ok, day} ->
-          Enum.each(menus, fn menu ->
-            create_menu(day, menu)
-          end)
-        {:error, day} ->
-          Logger.info("Day already in database: #{inspect(day)}")
-      end
+  def process_json(json_data) do
+    json_data
+    |> Enum.each(&process_day(&1))
+  end
 
+  defp process_day(%{"day" => day, "menus" => menus}) do
+    day_attrs = %{date: Date.from_iso8601!(day)}
+    {:ok, day_record} = Repo.upsert_day(day_attrs)
+
+    Enum.each(menus, fn menu ->
+      process_menu(day_record.id, menu)
     end)
   end
 
-  defp create_or_find_day(date_str) do
-    case Date.from_iso8601(date_str) do
-      {:ok, date} ->
-        case MensaApp.Repo.get_by(MensaApp.Model.MensaDay, date: date) do
-          nil ->
-            {:ok,
-             %MensaApp.Model.MensaDay{date: date}
-             |> MensaApp.Repo.insert!()
-            }
-          day ->
-            {:error, day}
-        end
+  defp process_menu(day_id, %{"art" => art, "name" => name, "price" => price, "types" => types, "allergens" => allergens}) do
+    [price_students, price_employees, price_guests] = parse_prices(price)
 
-      {:error, _} ->
-        raise(ArgumentError, "Invalid date format: #{inspect(date_str)}")
-    end
+    menu_attrs = %{
+      art: art,
+      name: name,
+      price_students: price_students,
+      price_employees: price_employees,
+      price_guests: price_guests,
+      day_id: day_id
+    }
+    {:ok, menu_record} = Repo.upsert_menu(menu_attrs)
+
+    Enum.each(allergens, fn allergen ->
+      process_allergen(menu_record, allergen)
+    end)
+
+    Enum.each(types, fn type ->
+      process_type(menu_record, type)
+    end)
   end
 
-  defp create_menu(day, menu_data) do
-    allergens =
-      Enum.map(menu_data["allergens"], fn allergen_name ->
-        create_allergen(allergen_name, day.id)
-      end)
-
-    %MensaApp.Model.MensaMenu{
-      name: menu_data["name"],
-      price: menu_data["price"],
-      types: menu_data["types"],
-      allergens: allergens,
-      mensa_day_id: day.id
-    }
-    |> MensaApp.Repo.insert!()
+  defp parse_prices(price) do
+    prices = String.split(price, " / ")
+    Enum.map(prices, &parse_price/1)
   end
 
-  defp create_allergen(allergen_name, menu_id) do
-    %MensaApp.Model.MensaAllergen{
-      name: allergen_name,
-      mensa_menu_id: menu_id
-    }
-    |> MensaApp.Repo.insert!()
+  defp parse_price(price) do
+    price
+    |> String.trim()
+    |> String.replace(" €", "")
+    |> String.replace(",", ".")
+    |> Decimal.new()
+  end
+
+  defp process_allergen(menu, allergen) do
+    allergen_attrs = %{name: allergen, menu_id: menu.id}
+    Repo.upsert_allergen(allergen_attrs)
+  end
+
+  defp process_type(menu, type) do
+    type_attrs = %{type: type}
+    {:ok, type_record} = Repo.upsert_type(type_attrs)
+
+    menu = menu
+    |> Repo.preload(:types)
+
+    menu
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.put_assoc(:types, [type_record | menu.types])
+    |> Repo.update()
   end
 end
