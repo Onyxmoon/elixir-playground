@@ -9,6 +9,7 @@ defmodule MensaApp.Supervisor do
     children = [
       MensaApp.Worker,
       MensaApp.Repo,
+      {Bandit, plug: MensaApp.Web.Router, port: 8000}
     ]
 
     Supervisor.init(children, strategy: :one_for_one)

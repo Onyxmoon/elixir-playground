@@ -1,6 +1,6 @@
 defmodule MensaApp.Worker do
   alias MensaApp.Repo
-  alias MensaApp.Models.Menu
+  alias MensaApp.Utilities.Price
 
   require Logger
   use GenServer
@@ -75,7 +75,7 @@ defmodule MensaApp.Worker do
   end
 
   defp process_menu(day_id, %{"art" => art, "name" => name, "price" => price, "types" => types, "allergens" => allergens}) do
-    [price_students, price_employees, price_guests] = parse_prices(price)
+    [price_students, price_employees, price_guests] = Price.parse(price)
 
     menu_attrs = %{
       art: art,
@@ -94,19 +94,6 @@ defmodule MensaApp.Worker do
     Enum.each(types, fn type ->
       process_type(menu_record, type)
     end)
-  end
-
-  defp parse_prices(price) do
-    prices = String.split(price, " / ")
-    Enum.map(prices, &parse_price/1)
-  end
-
-  defp parse_price(price) do
-    price
-    |> String.trim()
-    |> String.replace(" €", "")
-    |> String.replace(",", ".")
-    |> Decimal.new()
   end
 
   defp process_allergen(menu, allergen) do

@@ -25,7 +25,10 @@ defmodule MensaApp.MixProject do
       {:httpoison, "~> 1.8"},
       {:jason, "~> 1.2"},
       {:ecto_sql, "~> 3.7"},
-      {:postgrex, ">= 0.0.0"}
+      {:postgrex, ">= 0.0.0"},
+      {:bandit, "~> 1.0"},
+      {:plug, "~> 1.16"},
+      {:number, "~> 1.0.1"}
     ]
   end
 end

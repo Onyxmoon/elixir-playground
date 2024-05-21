@@ -26,7 +26,7 @@ defmodule MensaApp.Repo.Migrations.UpdateConstraints do
 
     # Add unique constraints
     create unique_index(:days, [:date])
-    create unique_index(:menus, [:name])
+    create unique_index(:menus, [:name, :day_id])
 
   end
 end

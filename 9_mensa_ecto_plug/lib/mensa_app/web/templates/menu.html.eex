@@ -1,0 +1,27 @@
+<h1>Menus</h1>
+<table>
+    <thead>
+    <tr>
+        <th>Day</th>
+        <th>Meal</th>
+        <th>Price (Students)</th>
+        <th>Price (Employees)</th>
+        <th>Price (Guests)</th>
+        <th>Type</th>
+        <th>Allergens</th>
+    </tr>
+    </thead>
+    <tbody>
+    <%= for menu <- @menus do %>
+    <tr>
+        <td><%= menu.day.date %></td>
+        <td><%= menu.name %></td>
+        <td><%= MensaApp.Utilities.Price.format(menu.price_students) %></td>
+        <td><%= MensaApp.Utilities.Price.format(menu.price_employees) %></td>
+        <td><%= MensaApp.Utilities.Price.format(menu.price_guests) %></td>
+        <td><%= Enum.join(Enum.map(menu.types, & &1.type), ", ") %></td>
+        <td><%= Enum.join(Enum.map(menu.allergens, & &1.name), ", ") %></td>
+    </tr>
+    <% end %>
+    </tbody>
+</table>

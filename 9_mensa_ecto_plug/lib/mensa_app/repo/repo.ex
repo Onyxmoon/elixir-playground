@@ -12,7 +12,7 @@ defmodule MensaApp.Repo do
   def upsert_menu(attrs) do
     %MensaApp.Models.Menu{}
     |> MensaApp.Models.Menu.changeset(attrs)
-    |> insert(on_conflict: {:replace_all_except, [:id, :inserted_at, :name]}, conflict_target: [:name])
+    |> insert(on_conflict: {:replace_all_except, [:id, :inserted_at, :name, :day_id]}, conflict_target: [:name, :day_id])
   end
 
   def upsert_allergen(attrs) do
@@ -35,5 +35,10 @@ defmodule MensaApp.Repo do
       type ->
         {:ok, type}
     end
+  end
+
+  def all_menus do
+    all(MensaApp.Models.Menu)
+    |> preload([:day, :types, :allergens])
   end
 end
