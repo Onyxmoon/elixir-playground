@@ -1,3 +1,3 @@
-# Assignments
+# Playground
 
-Hier füge ich die Aufgaben zu. Bitte zum Bearbeiten forken oder einen eigenen Branch machen.
+A small playground with elexir tasks
